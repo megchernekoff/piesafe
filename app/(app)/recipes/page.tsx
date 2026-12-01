@@ -219,7 +219,7 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
         {isEmpty && (
           <div style={{ background: 'var(--stone)', borderRadius: 10, padding: '0.9rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <p style={{ fontSize: '0.85rem', color: 'var(--ink-light)', lineHeight: 1.6 }}>
-              This recipe is saved as a bookmark — the ingredients and instructions haven't been imported yet.
+              This was saved as a link only. We couldn't automatically extract the ingredients and instructions — the site may require a login, be behind a paywall, or just isn't set up for automatic import. You can try importing again, add the recipe manually, or visit the original page.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               <button className="btn-primary" onClick={fetchFullRecipe} disabled={fetching} style={{ fontSize: '0.82rem' }}>

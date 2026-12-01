@@ -111,6 +111,7 @@ ${dislikes.length ? `Never use: ${dislikes.join(', ')}.` : ''}
 ${toddlerMode ? 'Include toddler_notes for each meal.' : ''}
 ${tweaks ? `Notes: ${tweaks}` : ''}${placeholderBlock}${pinnedBlock}${savedBlock}
 
+Use US customary measurements (cups, tablespoons, teaspoons, ounces, pounds, Fahrenheit). Do not use metric.
 Tags per meal: 2-4 max, only: main protein/ingredient (beef, chicken, pork, fish, pasta, beans…), dish type (soup, salad, stew, side dish, one pot, sheet pan…), or style (vegetarian, quick, low lift, one skillet). Never tag minor ingredients.
 
 Return JSON only:

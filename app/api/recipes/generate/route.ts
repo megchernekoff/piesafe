@@ -55,6 +55,7 @@ Return a JSON object:
   "tags": ["chicken", "one pot"],
   "toddler_notes": null
 }
+Use US customary measurements (cups, tablespoons, teaspoons, ounces, pounds, Fahrenheit). Do not use metric.
 Tags: 2-4 max. Use only: main protein/ingredient (beef, chicken, pork, fish, pasta, beans, eggs, tofu…), dish type (soup, salad, stew, side dish, main dish, one pot, sheet pan…), or style (vegetarian, vegan, gluten-free, quick, low lift, one skillet, meal prep). Never tag minor ingredients.
 Always provide prep_time and cook_time in minutes — estimate based on the recipe, never null.
 Return only valid JSON, no markdown.`,

@@ -32,6 +32,7 @@ Whenever you have a recipe to suggest (even a first draft), include it at the en
 
 <recipe>{"title":"...","description":"one appetising sentence","ingredients":["amount ingredient",...],"instructions":["Step 1.","Step 2."...],"prep_time":15,"cook_time":30,"servings":${servings},"tags":["chicken","one pot"]${toddlerMode ? ',"toddler_notes":null' : ''}}</recipe>
 
+Use US customary measurements (cups, tablespoons, teaspoons, ounces, pounds, Fahrenheit). Do not use metric.
 Tags: 2-4 max. Use only: main protein/ingredient (beef, chicken, pork, fish, pasta, beans, eggs, tofu…), dish type (soup, salad, stew, side dish, main dish, one pot, sheet pan…), or style (vegetarian, vegan, gluten-free, quick, low lift, one skillet, meal prep). Never tag minor ingredients.
 
 The <recipe> block is hidden from the user — your message text is what they see. Don't describe the JSON or tell them to look at it.`

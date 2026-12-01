@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Camera, Link2, Sparkles, Loader2, Check, X } from 'lucide-react'
+import { Camera, Link2, Sparkles, Loader2, Check, X, BookmarkPlus } from 'lucide-react'
 
 type Panel = 'url' | 'prompt' | null
 
@@ -12,11 +12,33 @@ export default function QuickActions() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
+  const [preview, setPreview] = useState<Record<string, unknown> | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
 
   function openPanel(p: Panel) {
     setPanel(prev => prev === p ? null : p)
     setInput('')
     setResult(null)
+    setPreview(null)
+    setSaved(false)
+  }
+
+  async function savePreview() {
+    if (!preview || saving) return
+    setSaving(true)
+    const res = await fetch('/api/recipes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(preview),
+    })
+    const data = await res.json()
+    setSaving(false)
+    if (data.duplicate) {
+      setResult({ ok: false, message: `You already have "${data.existing.title}" saved.` })
+    } else {
+      setSaved(true)
+    }
   }
 
   function handlePhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -53,19 +75,19 @@ export default function QuickActions() {
           setInput('')
         }
       } else if (panel === 'prompt') {
-        const res = await fetch('/api/recipes/generate', {
+        const res = await fetch('/api/recipes/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: input.trim() }),
+          body: JSON.stringify({ message: input.trim(), history: [] }),
         })
         const data = await res.json()
-        if (data.duplicate) {
-          setResult({ ok: false, message: `You already have "${data.existing.title}" saved.` })
-        } else if (data.error) {
+        if (data.error) {
           setResult({ ok: false, message: data.error })
-        } else {
-          setResult({ ok: true, message: `Saved "${data.recipe?.title || 'recipe'}" to your box!` })
+        } else if (data.recipe) {
+          setPreview(data.recipe)
           setInput('')
+        } else {
+          setResult({ ok: false, message: 'No recipe generated — try being more specific.' })
         }
       }
     } catch {
@@ -126,6 +148,25 @@ export default function QuickActions() {
               </button>
             </div>
           </div>
+          {preview && (
+            <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--stone-dark)' }}>
+              <div className="serif" style={{ fontSize: '1.1rem', fontWeight: 400, marginBottom: '0.2rem' }}>{String(preview.title)}</div>
+              {!!preview.description && <p style={{ fontSize: '0.8rem', color: 'var(--ink-light)', marginBottom: '0.6rem', lineHeight: 1.5 }}>{String(preview.description)}</p>}
+              {Array.isArray(preview.ingredients) && preview.ingredients.length > 0 && (
+                <ul style={{ paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--ink-light)', marginBottom: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                  {(preview.ingredients as string[]).slice(0, 6).map((ing, i) => <li key={i}>{ing}</li>)}
+                  {(preview.ingredients as string[]).length > 6 && <li style={{ listStyle: 'none', marginLeft: '-1.1rem', color: 'var(--ink-light)', opacity: 0.6 }}>+ {(preview.ingredients as string[]).length - 6} more</li>}
+                </ul>
+              )}
+              {saved ? (
+                <p style={{ fontSize: '0.8rem', color: 'var(--olive)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Check size={13} /> Saved to your recipe box!</p>
+              ) : (
+                <button className="btn-primary" onClick={savePreview} disabled={saving} style={{ fontSize: '0.82rem' }}>
+                  {saving ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Saving…</> : <><BookmarkPlus size={13} /> Add to recipe box</>}
+                </button>
+              )}
+            </div>
+          )}
           {result && (
             <p style={{ fontSize: '0.8rem', marginTop: '0.6rem', color: result.ok ? 'var(--olive)' : 'var(--terracotta)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               {result.ok && <Check size={13} />}

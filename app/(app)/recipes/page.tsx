@@ -217,12 +217,27 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
         )}
 
         {isEmpty && (
-          <button className="btn-secondary" onClick={fetchFullRecipe} disabled={fetching}
-            style={{ fontSize: '0.82rem', alignSelf: 'flex-start' }}>
-            {fetching
-              ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Fetching…</>
-              : '↻ Fetch full recipe'}
-          </button>
+          <div style={{ background: 'var(--stone)', borderRadius: 10, padding: '0.9rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--ink-light)', lineHeight: 1.6 }}>
+              This recipe is saved as a bookmark — the ingredients and instructions haven't been imported yet.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <button className="btn-primary" onClick={fetchFullRecipe} disabled={fetching} style={{ fontSize: '0.82rem' }}>
+                {fetching
+                  ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Fetching…</>
+                  : '↻ Import from source'}
+              </button>
+              <button className="btn-secondary" onClick={() => setEditing(true)} style={{ fontSize: '0.82rem' }}>
+                ✎ Add manually
+              </button>
+              {recipe.source_url && (
+                <a href={recipe.source_url} target="_blank" rel="noopener"
+                  style={{ fontSize: '0.82rem', color: 'var(--lavender)', display: 'flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none', padding: '0.4rem 0' }}>
+                  <ExternalLink size={13} /> View original
+                </a>
+              )}
+            </div>
+          </div>
         )}
 
         {/* Timing + serving adjuster */}
@@ -663,13 +678,7 @@ export default function RecipesPage() {
   }
 
   function handleCardClick(recipe: Recipe) {
-    if (recipe.source_url && recipe.ingredients.length === 0) {
-      // Link-only recipe — go straight to the source
-      window.open(recipe.source_url, '_blank', 'noopener')
-    } else {
-      // Photo-imported recipe with full data — open panel
-      setSelected(recipe)
-    }
+    setSelected(recipe)
   }
 
   return (

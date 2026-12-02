@@ -38,28 +38,41 @@ export default function OnboardingPage() {
   async function save() {
     setStep('generating')
 
-    // Cycle through loading messages
     let msgIdx = 0
     const interval = setInterval(() => {
       msgIdx = (msgIdx + 1) % LOADING_MESSAGES.length
       setLoadingMsg(msgIdx)
     }, 2200)
 
-    // Save preferences
-    await fetch('/api/preferences', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        display_name: displayName,
-        household_size: householdSize,
-        dietary_restrictions: dietary,
-        dislikes,
-        toddler_mode: toddlerMode,
-        toddler_age: toddlerAge ? parseInt(toddlerAge) : null,
-      }),
-    })
+    // Retry the preferences save up to 3 times — fresh Clerk sessions can
+    // occasionally return 401 on the first request due to token propagation delay.
+    let saved = false
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) await new Promise(r => setTimeout(r, 1000))
+      try {
+        const res = await fetch('/api/preferences', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            display_name: displayName,
+            household_size: householdSize,
+            dietary_restrictions: dietary,
+            dislikes,
+            toddler_mode: toddlerMode,
+            toddler_age: toddlerAge ? parseInt(toddlerAge) : null,
+          }),
+        })
+        if (res.ok) { saved = true; break }
+      } catch { /* retry */ }
+    }
 
-    // Auto-generate their first meal plan
+    if (!saved) {
+      clearInterval(interval)
+      setStep('prefs')
+      return
+    }
+
+    // Auto-generate their first meal plan — allowed to fail
     try {
       await fetch('/api/meal-plan', {
         method: 'POST',

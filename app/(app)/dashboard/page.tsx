@@ -39,7 +39,7 @@ export default async function DashboardPage() {
       args: [userId],
     }),
     db.execute({
-      sql: 'SELECT title, description, tags, prep_time, cook_time FROM recipes WHERE user_id = ? ORDER BY created_at DESC LIMIT 3',
+      sql: 'SELECT id, title, description, tags, prep_time, cook_time FROM recipes WHERE user_id = ? ORDER BY created_at DESC LIMIT 3',
       args: [userId],
     }),
     db.execute({ sql: 'SELECT COUNT(*) as count FROM recipes WHERE user_id = ?', args: [userId] }),
@@ -69,6 +69,7 @@ export default async function DashboardPage() {
   }
 
   const recentRecipes = recipesResult.rows.map(r => ({
+    id: r.id as string,
     title: r.title as string,
     description: r.description as string,
     tags: JSON.parse((r.tags as string) || '[]') as string[],
@@ -149,7 +150,7 @@ export default async function DashboardPage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '0.75rem' }}>
             {recentRecipes.map((r, i) => (
-              <Link key={i} href="/recipes" style={{ textDecoration: 'none' }}>
+              <Link key={i} href={`/recipes?open=${r.id}`} style={{ textDecoration: 'none' }}>
                 <div className="card" style={{ cursor: 'pointer', padding: '1rem' }}>
                   <div style={{ fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.25rem', lineHeight: 1.3 }}>{r.title}</div>
                   {r.description && (

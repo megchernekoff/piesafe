@@ -464,6 +464,9 @@ export default function RecipesPage() {
   const [q, setQ] = useState('')
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const [selected, setSelected] = useState<Recipe | null>(null)
+  const [openId, setOpenId] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('open') : null
+  )
   const [importTab, setImportTab] = useState<ImportTab>(() => {
     if (typeof window === 'undefined') return 'url'
     const p = new URLSearchParams(window.location.search).get('tab')
@@ -517,6 +520,13 @@ export default function RecipesPage() {
   }, [q])
 
   useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    if (openId && recipes.length > 0) {
+      const recipe = recipes.find(r => r.id === openId)
+      if (recipe) { setSelected(recipe); setOpenId(null) }
+    }
+  }, [recipes, openId])
 
   async function handleImportUrl(force = false) {
     if (!importUrl.trim()) return

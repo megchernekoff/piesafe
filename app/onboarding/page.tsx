@@ -22,8 +22,8 @@ export default function OnboardingPage() {
   const [dietary, setDietary] = useState<string[]>([])
   const [dislikes, setDislikes] = useState<string[]>([])
   const [dislikeInput, setDislikeInput] = useState('')
-  const [toddlerMode, setToddlerMode] = useState(false)
-  const [toddlerAge, setToddlerAge] = useState('')
+  const [kidsMode, setKidsMode] = useState(false)
+  const [kidsAgesInput, setKidsAgesInput] = useState('')
 
   function toggleDietary(opt: string) {
     setDietary(d => d.includes(opt) ? d.filter(x => x !== opt) : [...d, opt])
@@ -58,8 +58,11 @@ export default function OnboardingPage() {
             household_size: householdSize,
             dietary_restrictions: dietary,
             dislikes,
-            toddler_mode: toddlerMode,
-            toddler_age: toddlerAge ? parseInt(toddlerAge) : null,
+            toddler_mode: kidsMode,
+            kids_ages: kidsAgesInput
+              .split(/[,;]|\s+and\s+/i)
+              .map(s => parseInt(s.trim()))
+              .filter(n => !isNaN(n) && n > 0 && n <= 17),
           }),
         })
         if (res.ok) { saved = true; break }
@@ -199,19 +202,20 @@ export default function OnboardingPage() {
           </div>
 
           <div>
-            <div className="section-label">Any toddlers at the table?</div>
+            <div className="section-label">Any kids at the table?</div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer', fontSize: '0.875rem', marginTop: '0.5rem' }}>
-              <input type="checkbox" checked={toddlerMode} onChange={e => setToddlerMode(e.target.checked)} />
-              Yes — include toddler-friendly adaptations in every meal
+              <input type="checkbox" checked={kidsMode} onChange={e => setKidsMode(e.target.checked)} />
+              Yes — include kid-friendly adaptations in every meal
             </label>
-            {toddlerMode && (
+            {kidsMode && (
               <div style={{ marginTop: '0.75rem' }}>
-                <div className="section-label">Age in months</div>
-                <input className="input" type="number" min={6} max={60}
-                  value={toddlerAge}
-                  onChange={e => setToddlerAge(e.target.value)}
-                  placeholder="e.g. 18"
-                  style={{ maxWidth: '100px' }} />
+                <div className="section-label" style={{ marginBottom: '0.4rem' }}>Their ages</div>
+                <input className="input"
+                  value={kidsAgesInput}
+                  onChange={e => setKidsAgesInput(e.target.value)}
+                  placeholder="e.g. 3, 5 and 8"
+                  style={{ maxWidth: '200px' }} />
+                <p style={{ fontSize: '0.75rem', color: 'var(--ink-light)', marginTop: '0.3rem' }}>Separate with commas, semicolons, or "and"</p>
               </div>
             )}
           </div>

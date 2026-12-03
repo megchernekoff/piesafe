@@ -8,6 +8,7 @@ interface Profile {
   household_size: number
   toddler_mode: boolean
   toddler_age: number | null
+  kids_ages: number[]
   dislikes: string[]
   dietary_restrictions: string[]
 }
@@ -19,6 +20,7 @@ const DEFAULT: Profile = {
   household_size: 2,
   toddler_mode: false,
   toddler_age: null,
+  kids_ages: [],
   dislikes: [],
   dietary_restrictions: [],
 }
@@ -179,28 +181,32 @@ export default function PreferencesPage() {
         </div>
 
         <div>
-          <div className="section-label">Toddler in the household?</div>
+          <div className="section-label">Kids in the household?</div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer', fontSize: '0.875rem', marginTop: '0.5rem' }}>
             <input
               type="checkbox"
               checked={profile.toddler_mode}
               onChange={e => setProfile(p => ({ ...p, toddler_mode: e.target.checked }))}
             />
-            Yes — include toddler-friendly adaptations
+            Yes — include kid-friendly adaptations
           </label>
           {profile.toddler_mode && (
             <div style={{ marginTop: '0.75rem' }}>
-              <div className="section-label">Age in months</div>
+              <div className="section-label" style={{ marginBottom: '0.4rem' }}>Their ages</div>
               <input
                 className="input"
-                type="number"
-                min={6}
-                max={60}
-                value={profile.toddler_age ?? ''}
-                onChange={e => setProfile(p => ({ ...p, toddler_age: parseInt(e.target.value) || null }))}
-                placeholder="e.g. 18"
-                style={{ maxWidth: '100px' }}
+                value={(profile.kids_ages ?? []).join(', ')}
+                onChange={e => {
+                  const ages = e.target.value
+                    .split(/[,;]|\s+and\s+/i)
+                    .map(s => parseInt(s.trim()))
+                    .filter(n => !isNaN(n) && n > 0 && n <= 17)
+                  setProfile(p => ({ ...p, kids_ages: ages }))
+                }}
+                placeholder="e.g. 3, 5 and 8"
+                style={{ maxWidth: '200px' }}
               />
+              <p style={{ fontSize: '0.75rem', color: 'var(--ink-light)', marginTop: '0.3rem' }}>Separate with commas, semicolons, or "and"</p>
             </div>
           )}
         </div>

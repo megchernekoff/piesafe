@@ -92,6 +92,7 @@ export async function POST(req: NextRequest) {
   const dietary: string[] = profile ? JSON.parse((profile.dietary_restrictions as string) || '[]') : []
   const toddlerMode = profile?.toddler_mode === 1
   const householdSize = (profile?.household_size as number) || 2
+  const kidsAges: number[] = profile?.kids_ages ? JSON.parse((profile.kids_ages as string) || '[]') : []
 
   const placeholderBlock = (placeholderMeals as string[]).length > 0
     ? `\nPLACEHOLDER MEALS (include by name, set ingredients/instructions to []):\n${(placeholderMeals as string[]).join(', ')}\n`
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest) {
   const prompt = `Generate a ${nights}-night dinner plan for ${householdSize} people.
 ${dietary.length ? `Restrictions: ${dietary.join(', ')}.` : ''}
 ${dislikes.length ? `Never use: ${dislikes.join(', ')}.` : ''}
-${toddlerMode ? 'Include toddler_notes for each meal.' : ''}
+${toddlerMode && kidsAges.length > 0 ? `Include kid-friendly adaptations (toddler_notes) for each meal. Kids' ages: ${kidsAges.join(', ')}.` : toddlerMode ? 'Include kid-friendly adaptations (toddler_notes) for each meal.' : ''}
 ${tweaks ? `Notes: ${tweaks}` : ''}${placeholderBlock}${pinnedBlock}${savedBlock}
 
 Use US customary measurements (cups, tablespoons, teaspoons, ounces, pounds, Fahrenheit). Do not use metric.

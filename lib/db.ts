@@ -147,4 +147,5 @@ export async function initializeSchema() {
   await db.execute(`ALTER TABLE cooking_tips ADD COLUMN submitter TEXT`).catch(() => {})
   await db.execute(`ALTER TABLE cooking_tips ADD COLUMN source TEXT`).catch(() => {})
   await db.execute(`ALTER TABLE cooking_tips ADD COLUMN curated INTEGER NOT NULL DEFAULT 0`).catch(() => {})
+  await db.execute(`ALTER TABLE profiles ADD COLUMN kids_ages TEXT`).catch(() => {})
 }

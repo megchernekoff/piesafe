@@ -64,7 +64,7 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
   const [servings, setServings] = useState(recipe.servings ?? 4)
   const originalServings = recipe.servings ?? 4
   const scale = servings / originalServings
-  const isEmpty = recipe.ingredients.length === 0 && recipe.source_url
+  const isEmpty = recipe.ingredients.length === 0 && recipe.instructions.length === 0
   const [shared, setShared] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editTitle, setEditTitle] = useState(recipe.title)
@@ -219,7 +219,9 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
         {isEmpty && (
           <div style={{ background: 'var(--stone)', borderRadius: 10, padding: '0.9rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <p style={{ fontSize: '0.85rem', color: 'var(--ink-light)', lineHeight: 1.6 }}>
-              This was saved as a link only. We couldn't automatically extract the ingredients and instructions — the site may require a login, be behind a paywall, or just isn't set up for automatic import. You can try importing again, add the recipe manually, or visit the original page.
+              {recipe.source_url
+                ? "This was saved as a link only. We couldn't automatically extract the ingredients and instructions — the site may require a login, be behind a paywall, or just isn't set up for automatic import."
+                : "This recipe's ingredients and instructions weren't captured — it was likely imported from a newsletter preview or email that only contained a summary. You can add the full recipe manually."}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               <button className="btn-primary" onClick={fetchFullRecipe} disabled={fetching} style={{ fontSize: '0.82rem' }}>

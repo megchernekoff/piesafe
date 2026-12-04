@@ -459,8 +459,13 @@ h1, h2, h3, .serif {
   }
 
   /* Compact recipe cards in 2-column grid */
+  .recipe-grid > * {
+    min-width: 0; /* prevent grid blowout from long text */
+  }
   .recipe-grid .card {
     padding: 0.75rem;
+    overflow: hidden;
+    word-break: break-word;
   }
   .recipe-grid .card h3 {
     font-size: 1rem;

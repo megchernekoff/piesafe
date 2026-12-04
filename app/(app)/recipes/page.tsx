@@ -714,7 +714,7 @@ export default function RecipesPage() {
 
       {/* Import card */}
       <div className="card" style={{ maxWidth: '640px', marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
           <button data-tour="import-url"
             onClick={() => { setImportTab('url'); setImportError(''); setPhotoError('') }}
             className={importTab === 'url' ? 'btn-primary' : 'btn-secondary'}

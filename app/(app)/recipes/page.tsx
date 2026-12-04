@@ -66,6 +66,9 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
   const scale = servings / originalServings
   const isEmpty = recipe.ingredients.length === 0 && recipe.instructions.length === 0
   const [shared, setShared] = useState(false)
+  const [filling, setFilling] = useState(false)
+  const [fillError, setFillError] = useState('')
+  const fillPhotoRef = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState(false)
   const [editTitle, setEditTitle] = useState(recipe.title)
   const [editDesc, setEditDesc] = useState(recipe.description || '')
@@ -93,6 +96,38 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
     onRefresh({ ...recipe, title: editTitle, description: editDesc, ingredients, instructions, tags: editTags })
     setEditing(false)
     setSaving(false)
+  }
+
+  async function fillFromPhoto(file: File) {
+    setFilling(true)
+    setFillError('')
+    try {
+      const normalized = await new Promise<File>(resolve => {
+        const img = new Image()
+        const url = URL.createObjectURL(file)
+        img.onload = () => {
+          const MAX = 1500
+          let w = img.naturalWidth, h = img.naturalHeight
+          if (w > MAX || h > MAX) {
+            if (w > h) { h = Math.round(h * MAX / w); w = MAX } else { w = Math.round(w * MAX / h); h = MAX }
+          }
+          const canvas = document.createElement('canvas')
+          canvas.width = w; canvas.height = h
+          canvas.getContext('2d')?.drawImage(img, 0, 0, w, h)
+          canvas.toBlob(blob => { URL.revokeObjectURL(url); resolve(blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file) }, 'image/jpeg', 0.88)
+        }
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file) }
+        img.src = url
+      })
+      const form = new FormData()
+      form.append('images', normalized)
+      form.append('updateId', recipe.id)
+      const res = await fetch('/api/import-image', { method: 'POST', body: form })
+      const data = await res.json()
+      if (data.error) { setFillError(data.error) }
+      else if (data.recipe) { onRefresh({ ...recipe, ...data.recipe, ingredients: data.recipe.ingredients ?? [], instructions: data.recipe.instructions ?? [] }) }
+    } catch { setFillError('Something went wrong — try again.') }
+    setFilling(false)
   }
 
   async function shareRecipe() {
@@ -190,18 +225,16 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
               </div>
             </div>
 
-            {recipe.ingredients.length > 0 && (
-              <>
-                <div>
-                  <div className="section-label" style={{ marginBottom: '0.4rem' }}>Ingredients <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(one per line)</span></div>
-                  <textarea className="textarea" value={editIngredients} onChange={e => setEditIngredients(e.target.value)} style={{ minHeight: '120px' }} />
-                </div>
-                <div>
-                  <div className="section-label" style={{ marginBottom: '0.4rem' }}>Instructions <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(one per line)</span></div>
-                  <textarea className="textarea" value={editInstructions} onChange={e => setEditInstructions(e.target.value)} style={{ minHeight: '120px' }} />
-                </div>
-              </>
-            )}
+            <div>
+              <div className="section-label" style={{ marginBottom: '0.4rem' }}>Ingredients <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(one per line)</span></div>
+              <textarea className="textarea" value={editIngredients} onChange={e => setEditIngredients(e.target.value)}
+                placeholder={'1 cup flour\n2 eggs\n...'} style={{ minHeight: '120px' }} />
+            </div>
+            <div>
+              <div className="section-label" style={{ marginBottom: '0.4rem' }}>Instructions <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(one per line)</span></div>
+              <textarea className="textarea" value={editInstructions} onChange={e => setEditInstructions(e.target.value)}
+                placeholder={'Preheat oven to 350°F.\nMix dry ingredients.\n...'} style={{ minHeight: '120px' }} />
+            </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button className="btn-primary" onClick={saveEdits} disabled={saving} style={{ fontSize: '0.85rem' }}>
                 {saving ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Saving…</> : 'Save changes'}
@@ -221,16 +254,19 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
             <p style={{ fontSize: '0.85rem', color: 'var(--ink-light)', lineHeight: 1.6 }}>
               {recipe.source_url
                 ? "This was saved as a link only. We couldn't automatically extract the ingredients and instructions — the site may require a login, be behind a paywall, or just isn't set up for automatic import."
-                : "This recipe's ingredients and instructions weren't captured — it was likely imported from a newsletter preview or email that only contained a summary. You can add the full recipe manually."}
+                : "This recipe's ingredients and instructions weren't captured. Add them by taking a photo of the recipe, uploading a photo, or typing them in manually."}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <button className="btn-primary" onClick={fetchFullRecipe} disabled={fetching} style={{ fontSize: '0.82rem' }}>
-                {fetching
-                  ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Fetching…</>
-                  : '↻ Import from source'}
+              {recipe.source_url && (
+                <button className="btn-primary" onClick={fetchFullRecipe} disabled={fetching} style={{ fontSize: '0.82rem' }}>
+                  {fetching ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Fetching…</> : '↻ Import from source'}
+                </button>
+              )}
+              <button className="btn-secondary" onClick={() => fillPhotoRef.current?.click()} disabled={filling} style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                {filling ? <><Loader2 size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Reading photo…</> : <><Camera size={13} /> Add from photo</>}
               </button>
               <button className="btn-secondary" onClick={() => setEditing(true)} style={{ fontSize: '0.82rem' }}>
-                ✎ Add manually
+                ✎ Type it in
               </button>
               {recipe.source_url && (
                 <a href={recipe.source_url} target="_blank" rel="noopener"
@@ -239,6 +275,9 @@ function RecipePanel({ recipe, onClose, onDelete, onRefresh }: { recipe: Recipe;
                 </a>
               )}
             </div>
+            {fillError && <p style={{ fontSize: '0.8rem', color: 'var(--terracotta)' }}>{fillError}</p>}
+            <input ref={fillPhotoRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }}
+              onChange={e => { const f = e.target.files?.[0]; if (f) fillFromPhoto(f) }} />
           </div>
         )}
 

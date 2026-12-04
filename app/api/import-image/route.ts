@@ -22,6 +22,7 @@ export async function POST(req: NextRequest) {
   const formData = await req.formData()
   const files = formData.getAll('images') as File[]
   const force = formData.get('force') === 'true'
+  const updateId = formData.get('updateId') as string | null
   if (files.length === 0) return NextResponse.json({ error: 'No images provided' }, { status: 400 })
 
   const imageBlocks = await Promise.all(
@@ -88,6 +89,26 @@ Return only valid JSON, no markdown, no extra text.`,
     recipe = JSON.parse(extractJSON((message.content[0] as { text: string }).text))
   } catch {
     return NextResponse.json({ error: 'Could not read a recipe from that image. Try a clearer photo.' }, { status: 422 })
+  }
+
+  // If updateId provided, patch the existing recipe instead of inserting
+  if (updateId) {
+    await db.execute({
+      sql: `UPDATE recipes SET title=?, description=?, ingredients=?, instructions=?, tags=?, prep_time=?, cook_time=?, servings=?, notes=? WHERE id=? AND user_id=?`,
+      args: [
+        recipe.title as string,
+        (recipe.description as string) ?? '',
+        JSON.stringify(recipe.ingredients ?? []),
+        JSON.stringify(recipe.instructions ?? []),
+        JSON.stringify(recipe.tags ?? []),
+        (recipe.prep_time as number) ?? null,
+        (recipe.cook_time as number) ?? null,
+        (recipe.servings as number) ?? null,
+        (recipe.notes as string) ?? null,
+        updateId, userId,
+      ],
+    })
+    return NextResponse.json({ success: true, recipe })
   }
 
   if (!force) {

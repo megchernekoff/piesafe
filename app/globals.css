@@ -445,7 +445,18 @@ h1, h2, h3, .serif {
     width: 100%;
     max-width: 100%;
     padding: 0.75rem 0.85rem 5.5rem;
-    overflow-x: hidden;
+    overflow-x: clip; /* clip instead of hidden — doesn't break position:sticky */
+  }
+
+  /* Sticky plan controls */
+  .plan-controls-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--wheat);
+    padding-top: 0.1rem;
+    margin: -0.75rem -0.85rem 0;
+    padding: 0.75rem 0.85rem 0.5rem;
   }
 
   .page-header {

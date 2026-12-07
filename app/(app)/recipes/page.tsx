@@ -513,6 +513,7 @@ export default function RecipesPage() {
     const p = new URLSearchParams(window.location.search).get('tab')
     return (p === 'photo' || p === 'prompt') ? p : 'url'
   })
+  const [sortBy, setSortBy] = useState<'date' | 'alpha'>('date')
   const [importOpen, setImportOpen] = useState(() => {
     if (typeof window === 'undefined') return true
     // On mobile, start collapsed unless arriving from a deep link
@@ -973,10 +974,20 @@ export default function RecipesPage() {
       </div>
 
       {/* Search */}
-      <div style={{ position: 'relative', maxWidth: '360px', marginBottom: '1rem' }}>
-        <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-light)' }} />
-        <input className="input" style={{ paddingLeft: '2rem' }}
-          placeholder="Search recipes…" value={q} onChange={e => setQ(e.target.value)} />
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap' }}>
+        <div style={{ position: 'relative', flex: 1, minWidth: '160px' }}>
+          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-light)' }} />
+          <input className="input" style={{ paddingLeft: '2rem', width: '100%' }}
+            placeholder="Search recipes…" value={q} onChange={e => setQ(e.target.value)} />
+        </div>
+        <div style={{ display: 'flex', border: '1px solid var(--stone-dark)', borderRadius: 8, overflow: 'hidden', flexShrink: 0 }}>
+          {(['date', 'alpha'] as const).map(s => (
+            <button key={s} onClick={() => setSortBy(s)}
+              style={{ padding: '0.5rem 0.75rem', fontSize: '0.75rem', background: sortBy === s ? 'var(--lavender)' : 'var(--parchment)', color: sortBy === s ? 'white' : 'var(--ink-light)', border: 'none', cursor: 'pointer', fontFamily: 'Lora, serif' }}>
+              {s === 'date' ? 'Newest' : 'A–Z'}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Tag filter chips */}
@@ -1012,7 +1023,10 @@ export default function RecipesPage() {
       )}
 
       <div className="recipe-grid">
-        {recipes.filter(r => !activeTag || r.tags.includes(activeTag)).map(r => {
+        {recipes
+          .filter(r => !activeTag || r.tags.includes(activeTag))
+          .sort((a, b) => sortBy === 'alpha' ? a.title.localeCompare(b.title) : 0)
+          .map(r => {
           const isLink = r.source_url && r.ingredients.length === 0
           return (
             <div key={r.id} className="card"

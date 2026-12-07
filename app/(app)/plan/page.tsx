@@ -872,6 +872,7 @@ export default function PlanPage() {
           }} />
       )}
 
+      <div className="plan-controls-sticky">
       <div className="page-header">
         <h1 className="page-title">Meal Plan</h1>
         <p className="page-subtitle">Your weekly dinner plan</p>
@@ -965,6 +966,8 @@ export default function PlanPage() {
           {loading ? <><Loader2 size={14} style={{ animation: 'spin 0.7s linear infinite' }} /> Generating…</> : <><ChefHat size={14} /> Generate Plan</>}
         </button>
       </div>
+
+      </div>{/* end plan-controls-sticky */}
 
       {/* Last plan — quiet, under the controls */}
       {plan && (

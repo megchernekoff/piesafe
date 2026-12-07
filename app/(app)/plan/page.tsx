@@ -776,6 +776,18 @@ export default function PlanPage() {
   const updateNights = (n: number) => { setNights(n); localStorage.setItem('plan-nights', String(n)) }
   const updateTweaks = (t: string) => { setTweaks(t) }
 
+  // On mobile, make main-content the scroll container so position:sticky works
+  useEffect(() => {
+    if (window.innerWidth > 768) return
+    const main = document.querySelector('.main-content') as HTMLElement | null
+    if (!main) return
+    const nav = document.querySelector('.bottom-nav') as HTMLElement | null
+    const navH = nav ? nav.offsetHeight : 56
+    main.style.overflowY = 'auto'
+    main.style.height = `calc(100dvh - ${navH}px)`
+    return () => { main.style.overflowY = ''; main.style.height = '' }
+  }, [])
+
   useEffect(() => {
     // Load most recent plan on initial mount, regardless of weekStart
     fetch('/api/meal-plan')

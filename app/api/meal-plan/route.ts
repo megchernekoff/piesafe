@@ -98,8 +98,15 @@ export async function POST(req: NextRequest) {
     ? `\nPLACEHOLDER MEALS (include by name, set ingredients/instructions to []):\n${(placeholderMeals as string[]).join(', ')}\n`
     : ''
 
-  const pinnedBlock = (pinnedRecipes as { title: string }[]).length > 0
-    ? `\nPINNED RECIPES (must appear, use exact title):\n${(pinnedRecipes as { title: string }[]).map(r => `- ${r.title}`).join('\n')}\n`
+  const pinnedBlock = (pinnedRecipes as { title: string; ingredients?: string[]; description?: string }[]).length > 0
+    ? `\nPINNED RECIPES — include these exactly. Do not change ingredients, technique, or character. Use the exact title:\n${
+        (pinnedRecipes as { title: string; ingredients?: string[]; description?: string }[]).map(r => {
+          let entry = `- ${r.title}`
+          if (r.description) entry += `\n  Description: ${r.description}`
+          if (r.ingredients?.length) entry += `\n  Ingredients: ${r.ingredients.join(', ')}`
+          return entry
+        }).join('\n')
+      }\n`
     : ''
 
   const savedBlock = recipesResult.rows.length > 0
@@ -110,7 +117,7 @@ export async function POST(req: NextRequest) {
 ${dietary.length ? `Restrictions: ${dietary.join(', ')}.` : ''}
 ${dislikes.length ? `Never use: ${dislikes.join(', ')}.` : ''}
 ${toddlerMode && kidsAges.length > 0 ? `Include kid-friendly adaptations (toddler_notes) for each meal. Kids' ages: ${kidsAges.join(', ')}.` : toddlerMode ? 'Include kid-friendly adaptations (toddler_notes) for each meal.' : ''}
-${tweaks ? `Notes: ${tweaks}` : ''}${placeholderBlock}${pinnedBlock}${savedBlock}
+${tweaks ? `Context / special request for this week (apply as general guidance — not as an ingredient for every meal, and not as a hard rule unless clearly stated): ${tweaks}` : ''}${placeholderBlock}${pinnedBlock}${savedBlock}
 
 Use US customary measurements (cups, tablespoons, teaspoons, ounces, pounds, Fahrenheit). Do not use metric.
 Tags per meal: 2-4 max, only: main protein/ingredient (beef, chicken, pork, fish, pasta, beans…), dish type (soup, salad, stew, side dish, one pot, sheet pan…), or style (vegetarian, quick, low lift, one skillet). Never tag minor ingredients.

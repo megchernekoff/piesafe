@@ -718,6 +718,9 @@ export default function PlanPage() {
   const [tweaks, setTweaks] = useState<string>('')
   const [plan, setPlan] = useState<Plan | null>(null)
   const [loading, setLoading] = useState(false)
+  const controlsRef = useRef<HTMLDivElement>(null)
+  const [controlsHeight, setControlsHeight] = useState(0)
+  const [isMobile, setIsMobile] = useState(false)
 
   // Pinned recipes + placeholder meals
   const [savedRecipes, setSavedRecipes] = useState<{ id: string; title: string; description: string; ingredients: string[]; instructions: string[]; tags: string[] }[]>([])
@@ -776,16 +779,13 @@ export default function PlanPage() {
   const updateNights = (n: number) => { setNights(n); localStorage.setItem('plan-nights', String(n)) }
   const updateTweaks = (t: string) => { setTweaks(t) }
 
-  // On mobile, make main-content the scroll container so position:sticky works
   useEffect(() => {
-    if (window.innerWidth > 768) return
-    const main = document.querySelector('.main-content') as HTMLElement | null
-    if (!main) return
-    const nav = document.querySelector('.bottom-nav') as HTMLElement | null
-    const navH = nav ? nav.offsetHeight : 56
-    main.style.overflowY = 'auto'
-    main.style.height = `calc(100dvh - ${navH}px)`
-    return () => { main.style.overflowY = ''; main.style.height = '' }
+    const mobile = window.innerWidth <= 768
+    setIsMobile(mobile)
+    if (!mobile || !controlsRef.current) return
+    const obs = new ResizeObserver(entries => setControlsHeight(entries[0].contentRect.height))
+    obs.observe(controlsRef.current)
+    return () => obs.disconnect()
   }, [])
 
   useEffect(() => {
@@ -884,7 +884,12 @@ export default function PlanPage() {
           }} />
       )}
 
-      <div className="plan-controls-sticky">
+      {/* On mobile: fixed controls bar */}
+      <div ref={controlsRef} style={isMobile ? {
+        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 30,
+        background: 'var(--wheat)', padding: '0.75rem 0.85rem 0.6rem',
+        boxShadow: '0 2px 8px rgba(42,30,16,0.07)',
+      } : {}}>
       <div className="page-header">
         <h1 className="page-title">Meal Plan</h1>
         <p className="page-subtitle">Your weekly dinner plan</p>
@@ -979,7 +984,18 @@ export default function PlanPage() {
         </button>
       </div>
 
-      </div>{/* end plan-controls-sticky */}
+      </div>{/* end controls */}
+
+      {/* Spacer so fixed controls don't overlap scrollable content on mobile */}
+      {isMobile && <div style={{ height: controlsHeight }} />}
+
+      {/* Scrollable content on mobile */}
+      <div style={isMobile ? {
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch' as React.CSSProperties['WebkitOverflowScrolling'],
+        height: `calc(100dvh - ${controlsHeight}px - 56px)`,
+        paddingBottom: '1rem',
+      } : {}}>
 
       {/* Last plan — quiet, under the controls */}
       {plan && (
@@ -1069,6 +1085,8 @@ export default function PlanPage() {
           <PlanChat plan={plan} onRegenerate={generate} onPlanUpdate={setPlan} />
         </>
       )}
+
+      </div>{/* end scrollable section */}
     </div>
   )
 }

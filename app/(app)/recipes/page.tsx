@@ -513,6 +513,13 @@ export default function RecipesPage() {
     const p = new URLSearchParams(window.location.search).get('tab')
     return (p === 'photo' || p === 'prompt') ? p : 'url'
   })
+  const [importOpen, setImportOpen] = useState(() => {
+    if (typeof window === 'undefined') return true
+    // On mobile, start collapsed unless arriving from a deep link
+    const isMobile = window.innerWidth <= 768
+    const hasTabParam = !!new URLSearchParams(window.location.search).get('tab')
+    return !isMobile || hasTabParam
+  })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -754,29 +761,29 @@ export default function RecipesPage() {
       </div>
 
       {/* Import card */}
-      <div className="card" style={{ maxWidth: '640px', marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+      <div className="card" style={{ maxWidth: '640px', marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: importOpen ? '1.25rem' : 0, flexWrap: 'wrap' }}>
           <button data-tour="import-url"
-            onClick={() => { setImportTab('url'); setImportError(''); setPhotoError('') }}
-            className={importTab === 'url' ? 'btn-primary' : 'btn-secondary'}
+            onClick={() => { setImportTab('url'); setImportOpen(true); setImportError(''); setPhotoError('') }}
+            className={importOpen && importTab === 'url' ? 'btn-primary' : 'btn-secondary'}
             style={{ fontSize: '0.8rem', padding: '0.4rem 1rem' }}>
             <Link2 size={13} /> From URL
           </button>
           <button data-tour="import-photo"
-            onClick={() => { setImportTab('photo'); setImportError(''); setPhotoError('') }}
-            className={importTab === 'photo' ? 'btn-primary' : 'btn-secondary'}
+            onClick={() => { setImportTab('photo'); setImportOpen(true); setImportError(''); setPhotoError('') }}
+            className={importOpen && importTab === 'photo' ? 'btn-primary' : 'btn-secondary'}
             style={{ fontSize: '0.8rem', padding: '0.4rem 1rem' }}>
             <Camera size={13} /> From Photo
           </button>
           <button data-tour="import-prompt"
-            onClick={() => { setImportTab('prompt'); setImportError(''); setPhotoError(''); setPromptError('') }}
-            className={importTab === 'prompt' ? 'btn-primary' : 'btn-secondary'}
+            onClick={() => { setImportTab('prompt'); setImportOpen(true); setImportError(''); setPhotoError(''); setPromptError('') }}
+            className={importOpen && importTab === 'prompt' ? 'btn-primary' : 'btn-secondary'}
             style={{ fontSize: '0.8rem', padding: '0.4rem 1rem' }}>
             ✦ From Prompt
           </button>
         </div>
 
-        {importTab === 'url' && (
+        {importOpen && importTab === 'url' && (
           <div>
             <div className="section-label" style={{ marginBottom: '0.75rem' }}>Save a recipe from any website</div>
             <div style={{ display: 'flex', gap: '0.75rem' }}>
@@ -806,7 +813,7 @@ export default function RecipesPage() {
           </div>
         )}
 
-        {importTab === 'photo' && (
+        {importOpen && importTab === 'photo' && (
           <div>
             <div className="section-label" style={{ marginBottom: '0.75rem' }}>Upload photos of a recipe</div>
             <p style={{ fontSize: '0.82rem', color: 'var(--ink-light)', marginBottom: '0.75rem' }}>
@@ -885,7 +892,7 @@ export default function RecipesPage() {
           </div>
         )}
 
-        {importTab === 'prompt' && (
+        {importOpen && importTab === 'prompt' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {/* Chat thread */}
             {promptMessages.length > 0 && (

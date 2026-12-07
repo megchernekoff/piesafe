@@ -7,6 +7,7 @@ export default function FunFact() {
   const [input, setInput] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [tipFormOpen, setTipFormOpen] = useState(false)
 
   useEffect(() => {
     fetch('/api/cooking-tips').then(r => r.json()).then(data => { if (data) setTip(data) }).catch(() => {})
@@ -46,9 +47,8 @@ export default function FunFact() {
           <p style={{ fontSize: '0.78rem', color: 'var(--olive)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
             <Check size={13} /> Thanks — we'll add it to the collection!
           </p>
-        ) : (
+        ) : tipFormOpen ? (
           <div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--ink-light)', marginBottom: '0.4rem' }}>Have a tip of your own?</div>
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
               <div style={{ flex: 1 }}>
                 <textarea
@@ -58,6 +58,7 @@ export default function FunFact() {
                   onKeyDown={e => { if (e.key === 'Enter' && e.metaKey) submit() }}
                   placeholder="Share a cooking tip…"
                   style={{ fontSize: '0.82rem', minHeight: '60px', resize: 'none' }}
+                  autoFocus
                 />
                 <div style={{ fontSize: '0.68rem', color: 'var(--ink-light)', textAlign: 'right', marginTop: '0.2rem' }}>
                   {input.length}/300
@@ -70,6 +71,11 @@ export default function FunFact() {
               </button>
             </div>
           </div>
+        ) : (
+          <button className="btn-ghost" onClick={() => setTipFormOpen(true)}
+            style={{ fontSize: '0.75rem', color: 'var(--ink-light)', padding: 0 }}>
+            + Share a tip of your own
+          </button>
         )}
       </div>
     </div>

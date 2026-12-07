@@ -28,7 +28,7 @@ ${dietary.length ? `Dietary restrictions: ${dietary.join(', ')}.` : ''}
 ${dislikes.length ? `Never use: ${dislikes.join(', ')}.` : ''}
 Default to ${servings} servings.${toddlerMode ? ' Include toddler_notes when relevant.' : ''}
 
-Whenever you have a recipe to suggest (even a first draft), include it at the end of your message inside <recipe>...</recipe> tags. Update the recipe JSON whenever the user asks for changes — always include the latest version.
+Only include a <recipe> block once you have enough information to commit to a specific recipe — not while you're still asking clarifying questions. When you do have a recipe ready, include it at the end of your message and update it whenever the user asks for changes.
 
 <recipe>{"title":"...","description":"one appetising sentence","ingredients":["amount ingredient",...],"instructions":["Step 1.","Step 2."...],"prep_time":15,"cook_time":30,"servings":${servings},"tags":["chicken","one pot"]${toddlerMode ? ',"toddler_notes":null' : ''}}</recipe>
 

@@ -1032,7 +1032,7 @@ export default function PlanPage() {
           {view === 'plan' && (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               <SortableContext items={plan.days.map(d => d.day)} strategy={horizontalListSortingStrategy}>
-                <div className="plan-grid">
+                <div className="plan-grid" style={{ gridTemplateColumns: `repeat(${plan.days.length}, 160px)` }}>
                   {plan.days.map(day => (
                     <SortableDayCell key={day.day} day={day} onClick={() => day.dinner && setSelectedDay(day)} />
                   ))}

@@ -452,6 +452,29 @@ h1, h2, h3, .serif {
     margin-bottom: 0.6rem;
   }
 
+  /* Meal plan — full-screen flex layout on mobile */
+  .plan-fullscreen {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    background: var(--wheat);
+    z-index: 5;
+    overflow: hidden;
+  }
+  .plan-controls {
+    flex-shrink: 0;
+    padding: 0.75rem 0.85rem 0.5rem;
+    overflow: visible;
+  }
+  .plan-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0.85rem 1rem;
+  }
+
   .page-subtitle {
     display: none; /* reclaim vertical space on mobile */
   }
